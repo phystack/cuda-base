@@ -1,4 +1,4 @@
-# Phygrid CUDA - Common Base Image
+# PhyStack CUDA - Common Base Image
 # Multi-stage build to minimize final image size
 # Uses NVIDIA CUDA 12.9 cuDNN runtime + TensorRT runtime libraries only
 # Supports both Intel (x64) and ARM architectures
@@ -81,18 +81,15 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     pkg-config \
     yasm \
     nasm \
-    # Codec development libraries
-    libx264-dev \
-    libx265-dev \
+    # LGPL-compatible codec and TLS development libraries
     libvpx-dev \
-    libfdk-aac-dev \
     libmp3lame-dev \
     libopus-dev \
     libvorbis-dev \
     libtheora-dev \
     libass-dev \
     libfreetype6-dev \
-    libssl-dev \
+    libgnutls28-dev \
     libsrtp2-dev \
     && rm -rf /var/lib/apt/lists/*
 
@@ -121,29 +118,21 @@ RUN if [ -f "/tmp/ffmpeg.tar.gz" ]; then \
     && ./configure \
         --prefix=/opt/ffmpeg \
         --pkg-config-flags="--static" \
-        --extra-cflags="-I/usr/local/cuda/include" \
-        --extra-ldflags="-L/usr/local/cuda/lib64" \
         --extra-libs="-lpthread -lm -lz" \
         --bindir=/opt/ffmpeg/bin \
         --libdir=/opt/ffmpeg/lib \
         --incdir=/opt/ffmpeg/include \
-        --enable-gpl \
-        --enable-nonfree \
-        --enable-cuda-nvcc \
         --enable-cuvid \
         --enable-nvenc \
-        --enable-libnpp \
-        --enable-libx264 \
-        --enable-libx265 \
+        --enable-nvdec \
         --enable-libvpx \
-        --enable-libfdk-aac \
         --enable-libmp3lame \
         --enable-libopus \
         --enable-libvorbis \
         --enable-libtheora \
         --enable-libass \
         --enable-libfreetype \
-        --enable-openssl \
+        --enable-gnutls \
         --disable-debug \
         --disable-doc \
         --disable-static \
@@ -195,17 +184,15 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-
     libglx-mesa0 \
     libglib2.0-0 \
     libgomp1 \
-    # FFmpeg runtime dependencies
-    libx264-164 \
-    libx265-199 \
+    # FFmpeg runtime dependencies (LGPL-2.1+ compatible)
     libvpx9 \
-    libfdk-aac2 \
     libmp3lame0 \
     libopus0 \
     libvorbis0a \
     libtheora0 \
     libass9 \
     libfreetype6 \
+    libgnutls30t64 \
     libssl3t64 \
     libsrtp2-1 \
     # TensorRT runtime dependencies
@@ -305,7 +292,7 @@ import sys
 import os
 
 def check_health():
-    print("=== Phygrid CUDA Base Health Check ===")
+    print("=== PhyStack CUDA Base Health Check ===")
     
     # Check Python
     print(f"✓ Python version: {sys.version.split()[0]}")
@@ -384,7 +371,7 @@ EXPOSE 8000
 CMD ["python", "/app/health_check.py"]
 
 # Optimized labels
-LABEL maintainer="Phygrid"
+LABEL maintainer="PhyStack Holding Limited"
 LABEL base="nvidia/cuda:13.0.0-cudnn-runtime-ubuntu24.04"
 LABEL tensorrt.version="${TENSORRT_VERSION}"
 LABEL description="Minimal CUDA base with TensorRT runtime for AI inference (multi-stage optimized)"

@@ -266,9 +266,9 @@ jobs:
             type=raw,value=latest
             type=raw,value=${{ needs.version-management.outputs.version }}
           labels: |
-            org.opencontainers.image.title=Phygrid CUDA Base
+            org.opencontainers.image.title=PhyStack CUDA Base
             org.opencontainers.image.description=Common CUDA base image for AI inference services
-            org.opencontainers.image.vendor=Phygrid
+            org.opencontainers.image.vendor=PhyStack Holding Limited
             org.opencontainers.image.version=${{ needs.version-management.outputs.version }}
 
       - name: Build and push Docker image
@@ -280,6 +280,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           provenance: true
+          # Scoped Docker Hub token returns 401 when BuildKit pulls docker/buildkit-syft-scanner
           sbom: false
           build-args: |
             VERSION=${{ needs.version-management.outputs.version }}

@@ -1,5 +1,5 @@
 # check=skip=InvalidBaseImagePlatform
-# Phygrid CUDA - Common Base Image
+# PhyStack CUDA - Common Base Image
 # Multi-stage build to minimize final image size
 # Per-arch runtime bases (selected at the end via FROM runtime-${TARGETARCH}):
 #   amd64 -> nvidia/cuda:12.9.0-runtime-ubuntu24.04  (+ TensorRT/FFmpeg/PyAV build)
@@ -93,7 +93,7 @@ ARG DOWNLOADS_DIR=./downloads-cache
 
 WORKDIR /opt
 
-# Install confirmed available build dependencies
+# Install confirmed available build dependencies (LGPL-2.1+ compatible only)
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     # Build tools (confirmed available)
     build-essential \
@@ -101,21 +101,11 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     pkg-config \
     nasm \
     yasm \
-    # Confirmed codec development libraries
-    libx264-dev \
-    libx265-dev \
+    # LGPL-compatible codec and TLS development libraries
     libvpx-dev \
     libopus-dev \
     libvorbis-dev \
-    libssl-dev \
-    # Additional codec libraries for better H264 support
-    libavformat-dev \
-    libavcodec-dev \
-    libavdevice-dev \
-    libavutil-dev \
-    libswscale-dev \
-    libswresample-dev \
-    libavfilter-dev \
+    libgnutls28-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Download NVIDIA Video Codec SDK headers (required for NVENC/NVDEC)
@@ -142,7 +132,8 @@ RUN echo "=== Extracting FFmpeg source ===" && \
         (echo "Failed to obtain FFmpeg source" && exit 1); \
     fi
 
-# Configure FFmpeg (separate step to isolate configure issues) - use /usr/local prefix
+# Configure FFmpeg as LGPL-2.1+ redistributable (no --enable-gpl, no --enable-nonfree)
+# NVIDIA NVENC/NVDEC/CUVID support uses MIT-licensed nv-codec-headers (runtime dlopen)
 RUN cd ffmpeg && \
     echo "=== FFmpeg Configure Phase ===" && \
     ./configure \
@@ -150,21 +141,15 @@ RUN cd ffmpeg && \
         --bindir=/usr/local/ffmpeg/bin \
         --libdir=/usr/local/ffmpeg/lib \
         --incdir=/usr/local/ffmpeg/include \
-        --enable-gpl \
-        --enable-nonfree \
         --enable-shared \
         --disable-static \
-        --extra-cflags="-I/usr/local/cuda/include" \
-        --extra-ldflags="-L/usr/local/cuda/lib64" \
-        --enable-cuda-nvcc \
         --enable-cuvid \
         --enable-nvenc \
-        --enable-libx264 \
-        --enable-libx265 \
+        --enable-nvdec \
         --enable-libvpx \
         --enable-libopus \
         --enable-libvorbis \
-        --enable-openssl \
+        --enable-gnutls \
         --enable-decoder=h264 \
         --enable-decoder=h264_cuvid \
         --enable-encoder=h264_nvenc \
@@ -250,20 +235,13 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-
     libglx-mesa0 \
     libglib2.0-0 \
     libgomp1 \
-    # Confirmed FFmpeg runtime dependencies
-    libx264-164 \
-    libx265-199 \
+    # Confirmed FFmpeg runtime dependencies (LGPL-2.1+ compatible)
     libvpx9 \
     libopus0 \
     libvorbis0a \
     libvorbisenc2 \
+    libgnutls30t64 \
     libssl3t64 \
-    # Additional codec runtime libraries
-    libavcodec60 \
-    libavformat60 \
-    libavutil58 \
-    libswscale7 \
-    libswresample4 \
     # TensorRT runtime dependencies
     libprotobuf32t64 \
     # CUDA math libraries required for TensorRT (CUDA 12.9)
@@ -359,7 +337,7 @@ import sys
 import os
 
 def check_health():
-    print("=== Phygrid CUDA Base Health Check ===")
+    print("=== PhyStack CUDA Base Health Check ===")
     
     # Check Python
     print(f"✓ Python version: {sys.version.split()[0]}")
@@ -438,7 +416,7 @@ EXPOSE 8000
 CMD ["python", "/app/health_check.py"]
 
 # Optimized labels
-LABEL maintainer="Phygrid"
+LABEL maintainer="PhyStack Holding Limited"
 LABEL base="nvcr.io/nvidia/cuda:12.9.0-runtime-ubuntu24.04"
 LABEL tensorrt.version="${TENSORRT_VERSION}"
 LABEL description="Minimal CUDA base with TensorRT runtime for AI inference (multi-stage optimized)"
@@ -510,7 +488,7 @@ import sys
 
 
 def check_health():
-    print("=== Phygrid CUDA Base Health Check (Jetson / L4T arm64) ===")
+    print("=== PhyStack CUDA Base Health Check (Jetson / L4T arm64) ===")
     print(f"Architecture: {platform.machine()}")
     print(f"Python version: {sys.version.split()[0]}")
 
@@ -548,7 +526,7 @@ USER appuser
 EXPOSE 8000
 CMD ["python", "/app/health_check.py"]
 
-LABEL maintainer="Phygrid"
+LABEL maintainer="PhyStack Holding Limited"
 LABEL base="nvcr.io/nvidia/l4t-cuda:12.6.11-runtime"
 LABEL description="CUDA base for Jetson (L4T r36 / JetPack 6 / CUDA 12.6 runtime)"
 LABEL architecture="arm64"

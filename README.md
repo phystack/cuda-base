@@ -20,7 +20,7 @@ cuda-base provides a production-ready Docker image with CUDA, TensorRT, cuDNN, a
 | CUDA | 12.9.0 runtime | 12.6 runtime + math libs (baked in) |
 | TensorRT | 10.12.0.36 (downloaded) | not bundled (add via Jetson apt) |
 | cuDNN | 9 | not bundled (add via Jetson apt) |
-| FFmpeg | Custom build with NVENC/NVDEC/cuvid | PyAV (`av`) with bundled ffmpeg |
+| FFmpeg | Custom LGPL-2.1+ build with NVENC/NVDEC/CUVID | PyAV (`av`) with bundled LGPL FFmpeg |
 | Python | 3.12 (system default) | 3.10 (system default) |
 | Web framework | FastAPI, Uvicorn | FastAPI, Uvicorn |
 | CI/CD | GitHub Actions (self-hosted runner) | GitHub Actions (self-hosted runner) |
@@ -93,6 +93,8 @@ Dockerfile              # Multi-stage build (TensorRT, FFmpeg, PyAV, runtime)
 Dockerfile.complex      # Alternate build variant
 VERSION                 # Current semantic version (patch auto-incremented by CI)
 DOCKER_DEPLOYMENT.md    # Detailed deployment and versioning docs
+LICENSE                 # MIT License (repository files only)
+THIRD_PARTY_NOTICES.md  # Third-party licenses for container image components
 .github/workflows/
   docker-build-deploy.yml  # Build, tag, push to Docker Hub
 ```
@@ -131,8 +133,22 @@ Automated via GitHub Actions on the `main` branch:
 
 To bump the minor or major version, edit the `VERSION` file manually before pushing. See [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md) for full details.
 
+## Third-Party Software & Licensing
+
+The [MIT License](LICENSE) in this repository applies **only to the Dockerfiles, scripts, and documentation in this repository**.
+
+Built container images include third-party software governed by their respective upstream licenses, including:
+
+- **NVIDIA Software**: NVIDIA Deep Learning Container License, NVIDIA CUDA Toolkit EULA, NVIDIA cuDNN SLA (amd64), and NVIDIA TensorRT SLA (amd64)
+- **Operating System**: Ubuntu/Debian OS packages (GPL, LGPL, MIT, BSD, Apache-2.0, etc.)
+- **FFmpeg & Media**: FFmpeg built as shared libraries under **LGPL-2.1+** (no GPL/nonfree flags, with MIT-licensed `nv-codec-headers` and LGPL GnuTLS) and PyAV (BSD-3-Clause)
+- **Python Packages**: FastAPI, Uvicorn, Pydantic, NumPy, Pillow, and Requests under their respective open-source licenses
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list of third-party notices and license links.
+
 ## Related Documentation
 
 - [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md) -- versioning, triggers, and troubleshooting
 - [Docker Hub: phystack/cuda-base](https://hub.docker.com/r/phystack/cuda-base)
-- [LICENSE](LICENSE) -- MIT
+- [LICENSE](LICENSE) -- MIT (repository files only)
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) -- third-party container image licenses
